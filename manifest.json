@@ -1,0 +1,15 @@
+{
+  "name": "Find & Replace",
+  "version": "1.0.0",
+  "description": "Search through all text content on your Webflow page and find and replace instances with navigation controls",
+  "author": "Your Name",
+  "homepage": "https://your-domain.com",
+  "devFlags": {
+    "devServerPort": 1337
+  },
+  "private": false,
+  "entryPoint": "index.html",
+  "permissions": {
+    "designer": ["read", "write"]
+  }
+}

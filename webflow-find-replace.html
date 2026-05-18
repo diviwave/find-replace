@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find & Replace - Webflow Extension</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 16px;
+            background: #f8f9fa;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #146ef5;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #4a4a4a;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #146ef5;
+            box-shadow: 0 0 0 3px rgba(20, 110, 245, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #146ef5;
+            box-shadow: 0 0 0 3px rgba(20, 110, 245, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #146ef5;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0d5dd7;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #146ef5;
+            border: 1px solid #146ef5;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #f0f6ff;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .navigation {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .counter {
+            flex: 1;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .page-info {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .page-name {
+            font-weight: 500;
+            color: #146ef5;
+        }
+
+        .progress-bar {
+            margin-top: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            display: none;
+        }
+
+        .progress-bar.show {
+            display: block;
+        }
+
+        .progress-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #146ef5;
+            transition: width 0.3s ease;
+        }
+
+        .status {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 20px 0;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Find & Replace</h1>
+        
+        <div class="input-group">
+            <label for="scopeSelect">Search Scope</label>
+            <select id="scopeSelect">
+                <option value="current">Current Page Only</option>
+                <option value="all">All Pages in Project</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="findText">Find</label>
+            <input type="text" id="findText" placeholder="Enter text to find...">
+        </div>
+
+        <div class="input-group">
+            <label for="replaceText">Replace with</label>
+            <input type="text" id="replaceText" placeholder="Enter replacement text...">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="searchBtn">Search</button>
+        </div>
+
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-label" id="progressLabel">Searching pages...</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="navigation" id="navigation" style="display: none;">
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" title="Previous">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="nav-btn" id="nextBtn" title="Next">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="counter" id="counter">0 of 0</div>
+            <button class="btn-secondary" id="replaceCurrentBtn" style="flex: 0 0 auto; padding: 8px 12px;">Replace</button>
+        </div>
+
+        <div class="page-info" id="pageInfo" style="display: none;">
+            Page: <span class="page-name" id="pageName"></span>
+        </div>
+
+        <div class="button-group" id="replaceAllGroup" style="display: none;">
+            <button class="btn-danger" id="replaceAllBtn">Replace All</button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="divider"></div>
+
+        <div class="help-text">
+            This extension searches through all text elements on the current page or across all pages in your project. Use the navigation arrows to move between instances, or replace all at once.
+        </div>
+    </div>
+
+    <script type="module">
+        // Webflow Designer Extension API
+        let webflow;
+        let allMatches = []; // Array of {element, page, textContent}
+        let currentIndex = -1;
+        let searchTerm = '';
+        let allPages = [];
+
+        // Initialize Webflow extension
+        async function initWebflow() {
+            try {
+                webflow = await window.Webflow.createExtension();
+                showStatus('Extension loaded successfully', 'success');
+                
+                // Load all pages
+                allPages = await webflow.getAllPages();
+                console.log('Loaded pages:', allPages.length);
+            } catch (error) {
+                showStatus('Failed to connect to Webflow: ' + error.message, 'error');
+            }
+        }
+
+        // Search for text in all elements
+        async function searchText(findText) {
+            if (!webflow) {
+                showStatus('Extension not initialized', 'error');
+                return;
+            }
+
+            if (!findText) {
+                showStatus('Please enter text to find', 'error');
+                return;
+            }
+
+            try {
+                allMatches = [];
+                currentIndex = -1;
+                searchTerm = findText;
+
+                const scope = document.getElementById('scopeSelect').value;
+                
+                if (scope === 'current') {
+                    await searchCurrentPage(findText);
+                } else {
+                    await searchAllPages(findText);
+                }
+
+                if (allMatches.length > 0) {
+                    currentIndex = 0;
+                    await highlightCurrent();
+                    updateUI();
+                    showStatus(`Found ${allMatches.length} instance(s)`, 'success');
+                } else {
+                    updateUI();
+                    showStatus('No matches found', 'info');
+                }
+            } catch (error) {
+                showStatus('Search error: ' + error.message, 'error');
+                console.error('Search error:', error);
+            } finally {
+                hideProgress();
+            }
+        }
+
+        // Search current page only
+        async function searchCurrentPage(findText) {
+            const rootNode = await webflow.getRootNode();
+            const page = await webflow.getCurrentPage();
+            const allNodes = await getAllTextNodes(rootNode);
+
+            for (const node of allNodes) {
+                const textContent = await node.getTextContent();
+                if (textContent && textContent.includes(findText)) {
+                    allMatches.push({
+                        element: node,
+                        page: page,
+                        textContent: textContent
+                    });
+                }
+            }
+        }
+
+        // Search all pages in project
+        async function searchAllPages(findText) {
+            showProgress();
+            
+            for (let i = 0; i < allPages.length; i++) {
+                const page = allPages[i];
+                updateProgress(i, allPages.length, `Searching: ${page.title}`);
+                
+                try {
+                    // Navigate to the page
+                    await webflow.setCurrentPage(page.id);
+                    
+                    // Small delay to ensure page is loaded
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    
+                    // Get root node of this page
+                    const rootNode = await webflow.getRootNode();
+                    const allNodes = await getAllTextNodes(rootNode);
+
+                    // Search for matches in this page
+                    for (const node of allNodes) {
+                        const textContent = await node.getTextContent();
+                        if (textContent && textContent.includes(findText)) {
+                            allMatches.push({
+                                element: node,
+                                page: page,
+                                textContent: textContent
+                            });
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error searching page ${page.title}:`, error);
+                }
+            }
+            
+            updateProgress(allPages.length, allPages.length, 'Search complete');
+        }
+
+        // Recursively get all text nodes
+        async function getAllTextNodes(node) {
+            const nodes = [];
+            
+            try {
+                // Check if this node can have text content
+                const textContent = await node.getTextContent();
+                if (textContent !== null && textContent !== undefined && textContent.trim() !== '') {
+                    nodes.push(node);
+                }
+            } catch (e) {
+                // Node doesn't support text content
+            }
+
+            // Get children
+            try {
+                const children = await node.getChildren();
+                for (const child of children) {
+                    const childNodes = await getAllTextNodes(child);
+                    nodes.push(...childNodes);
+                }
+            } catch (e) {
+                // Node doesn't have children
+            }
+
+            return nodes;
+        }
+
+        // Highlight current element
+        async function highlightCurrent() {
+            if (currentIndex >= 0 && currentIndex < allMatches.length) {
+                const match = allMatches[currentIndex];
+                
+                // Navigate to the page if needed
+                const currentPage = await webflow.getCurrentPage();
+                if (currentPage.id !== match.page.id) {
+                    await webflow.setCurrentPage(match.page.id);
+                    // Small delay to ensure page is loaded
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                }
+                
+                // Select the element
+                await webflow.selectElement(match.element);
+                
+                // Update page info
+                const pageInfo = document.getElementById('pageInfo');
+                const pageName = document.getElementById('pageName');
+                pageName.textContent = match.page.title;
+                pageInfo.style.display = 'block';
+            }
+        }
+
+        // Navigate to previous instance
+        async function navigatePrevious() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                await highlightCurrent();
+                updateUI();
+            }
+        }
+
+        // Navigate to next instance
+        async function navigateNext() {
+            if (currentIndex < allMatches.length - 1) {
+                currentIndex++;
+                await highlightCurrent();
+                updateUI();
+            }
+        }
+
+        // Replace current instance
+        async function replaceCurrent() {
+            const replaceText = document.getElementById('replaceText').value;
+            
+            if (currentIndex >= 0 && currentIndex < allMatches.length) {
+                try {
+                    const match = allMatches[currentIndex];
+                    
+                    // Navigate to the page if needed
+                    const currentPage = await webflow.getCurrentPage();
+                    if (currentPage.id !== match.page.id) {
+                        await webflow.setCurrentPage(match.page.id);
+                        await new Promise(resolve => setTimeout(resolve, 200));
+                    }
+                    
+                    const newText = match.textContent.replace(searchTerm, replaceText);
+                    await match.element.setTextContent(newText);
+                    
+                    // Remove from array since it's been replaced
+                    allMatches.splice(currentIndex, 1);
+                    
+                    // Adjust index
+                    if (currentIndex >= allMatches.length && allMatches.length > 0) {
+                        currentIndex = allMatches.length - 1;
+                    } else if (allMatches.length === 0) {
+                        currentIndex = -1;
+                        document.getElementById('pageInfo').style.display = 'none';
+                    }
+                    
+                    if (allMatches.length > 0) {
+                        await highlightCurrent();
+                    }
+                    
+                    updateUI();
+                    showStatus('Replaced 1 instance', 'success');
+                } catch (error) {
+                    showStatus('Replace error: ' + error.message, 'error');
+                    console.error('Replace error:', error);
+                }
+            }
+        }
+
+        // Replace all instances
+        async function replaceAll() {
+            const replaceText = document.getElementById('replaceText').value;
+            let count = 0;
+
+            showProgress();
+
+            try {
+                for (let i = 0; i < allMatches.length; i++) {
+                    const match = allMatches[i];
+                    updateProgress(i, allMatches.length, `Replacing: ${match.page.title}`);
+                    
+                    // Navigate to the page if needed
+                    const currentPage = await webflow.getCurrentPage();
+                    if (currentPage.id !== match.page.id) {
+                        await webflow.setCurrentPage(match.page.id);
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    
+                    const newText = match.textContent.replace(new RegExp(escapeRegExp(searchTerm), 'g'), replaceText);
+                    await match.element.setTextContent(newText);
+                    count++;
+                }
+
+                allMatches = [];
+                currentIndex = -1;
+                document.getElementById('pageInfo').style.display = 'none';
+                updateUI();
+                showStatus(`Replaced ${count} instance(s)`, 'success');
+            } catch (error) {
+                showStatus('Replace all error: ' + error.message, 'error');
+                console.error('Replace all error:', error);
+            } finally {
+                hideProgress();
+            }
+        }
+
+        // Show progress bar
+        function showProgress() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.classList.add('show');
+        }
+
+        // Hide progress bar
+        function hideProgress() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.classList.remove('show');
+        }
+
+        // Update progress bar
+        function updateProgress(current, total, label) {
+            const progressLabel = document.getElementById('progressLabel');
+            const progressFill = document.getElementById('progressFill');
+            
+            const percentage = total > 0 ? (current / total) * 100 : 0;
+            progressFill.style.width = percentage + '%';
+            progressLabel.textContent = label + ` (${current}/${total})`;
+        }
+
+        // Escape special regex characters
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // Update UI state
+        function updateUI() {
+            const navigation = document.getElementById('navigation');
+            const replaceAllGroup = document.getElementById('replaceAllGroup');
+            const counter = document.getElementById('counter');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const replaceCurrentBtn = document.getElementById('replaceCurrentBtn');
+
+            if (allMatches.length > 0) {
+                navigation.style.display = 'flex';
+                replaceAllGroup.style.display = 'flex';
+                counter.textContent = `${currentIndex + 1} of ${allMatches.length}`;
+                
+                prevBtn.disabled = currentIndex <= 0;
+                nextBtn.disabled = currentIndex >= allMatches.length - 1;
+                replaceCurrentBtn.disabled = false;
+            } else {
+                navigation.style.display = 'none';
+                replaceAllGroup.style.display = 'none';
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type} show`;
+            
+            setTimeout(() => {
+                status.classList.remove('show');
+            }, 5000);
+        }
+
+        // Event listeners
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const findText = document.getElementById('findText').value;
+            searchText(findText);
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', navigatePrevious);
+        document.getElementById('nextBtn').addEventListener('click', navigateNext);
+        document.getElementById('replaceCurrentBtn').addEventListener('click', replaceCurrent);
+        document.getElementById('replaceAllBtn').addEventListener('click', replaceAll);
+
+        // Enter key to search
+        document.getElementById('findText').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const findText = document.getElementById('findText').value;
+                searchText(findText);
+            }
+        });
+
+        // Initialize on load
+        initWebflow();
+    </script>
+</body>
+</html>
